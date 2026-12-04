@@ -1,0 +1,52 @@
+name: Deploy Cursos Frontend to VPS
+
+on:
+  push:
+    branches:
+      - test   # Stage: stage-cursos.terceraquillota.cl
+      - main   # Prod: cursos.terceraquillota.cl
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout del código
+      uses: actions/checkout@v4
+
+    # La API y la carpeta destino dependen de la rama
+    - name: Configurar variables de entorno de despliegue
+      id: set-env
+      run: |
+        if [ "${{ github.ref_name }}" = "main" ]; then
+          echo "API_ORIGIN=https://api.terceraquillota.cl" >> $GITHUB_OUTPUT
+          echo "TARGET_DIR=/var/www/prod-cursos" >> $GITHUB_OUTPUT
+        else
+          echo "API_ORIGIN=https://test-api.terceraquillota.cl" >> $GITHUB_OUTPUT
+          echo "TARGET_DIR=/var/www/stage-cursos" >> $GITHUB_OUTPUT
+        fi
+
+    - name: Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 22
+        cache: 'npm'
+
+    - name: Instalar dependencias
+      run: npm ci
+
+    - name: Compilar proyecto
+      env:
+        VITE_API_ORIGIN: ${{ steps.set-env.outputs.API_ORIGIN }}
+      run: npm run build
+
+    # Vite deja el build en dist/
+    - name: Sincronizar archivos con el VPS
+      uses: appleboy/scp-action@v0.1.7
+      with:
+        host: ${{ secrets.SSH_HOST }}
+        username: ${{ secrets.SSH_USER }}
+        key: ${{ secrets.SSH_PRIVATE_KEY }}
+        source: "dist/"
+        target: ${{ steps.set-env.outputs.TARGET_DIR }}
+        strip_components: 1
