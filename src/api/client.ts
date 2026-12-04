@@ -50,6 +50,37 @@ export async function login(rut: string, password: string) {
   return (await res.json()) as { access: string; refresh: string }
 }
 
+/** Errores de validación DRF ({"non_field_errors": [...]}, {"rut": [...]}) como texto legible. */
+async function mensajePublico(res: Response): Promise<string> {
+  try {
+    const data = await res.clone().json()
+    if (data?.detail) return String(data.detail)
+    if (data && typeof data === 'object') return Object.values(data).flat().map(String).join(' ')
+  } catch {
+    /* no JSON */
+  }
+  return `Error ${res.status}`
+}
+
+/** Login unificado: el backend envía el enlace al front de Cursos (app='cursos'), no al de la intranet. */
+export async function solicitarResetPassword(rut: string) {
+  const res = await fetch(`${API_BASE}/password-reset/request/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ rut, app: 'cursos' }),
+  })
+  if (!res.ok) throw new ApiError(res.status, await mensajePublico(res))
+}
+
+export async function confirmarResetPassword(uid: string, token: string, nueva: string, confirmacion: string) {
+  const res = await fetch(`${API_BASE}/password-reset/confirm/`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ uid, token, new_password: nueva, new_password_confirm: confirmacion }),
+  })
+  if (!res.ok) throw new ApiError(res.status, await mensajePublico(res))
+}
+
 let refreshing: Promise<boolean> | null = null
 async function refrescar(): Promise<boolean> {
   const { refreshToken, setTokens } = useAuth.getState()

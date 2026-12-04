@@ -2,6 +2,8 @@ import { Navigate, Outlet, Route, Routes } from 'react-router-dom'
 import RoleGuard from './components/RoleGuard'
 import AppShell from './layout/AppShell'
 import Login from './pages/Login'
+import PasswordResetConfirm from './pages/PasswordResetConfirm'
+import PasswordResetRequest from './pages/PasswordResetRequest'
 import { useAuth } from './store/auth'
 import Curso from './pages/alumno/Curso'
 import Examen from './pages/alumno/Examen'
@@ -33,6 +35,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/password-reset" element={<PasswordResetRequest />} />
+      <Route path="/password-reset/confirm" element={<PasswordResetConfirm />} />
       <Route element={<Privado />}>
         <Route element={<AppShell />}>
           <Route element={<RoleGuard vistas={['alumno']} />}>
