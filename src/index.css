@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tokens semánticos como canales RGB (permite opacidad: bg-ember/10) */
+:root {
+  --bg: 233 228 218;        /* arena */
+  --surface: 248 245 239;
+  --raised: 255 253 249;
+  --line: 207 199 184;
+  --ink: 28 25 23;          /* carbón */
+  --mute: 98 91 82;
+  --ember: 169 45 29;       /* brasa */
+  --ember-ink: 255 255 255;
+  --ember-soft: 245 221 214;
+  --ok: 46 111 72;
+  --ok-soft: 214 233 220;
+  --warn: 138 84 8;
+  --warn-soft: 247 232 200;
+  color-scheme: light;
+}
+.dark {
+  --bg: 23 21 20;           /* carbón */
+  --surface: 33 30 28;
+  --raised: 44 40 37;
+  --line: 67 61 56;
+  --ink: 238 232 220;       /* arena */
+  --mute: 177 168 153;
+  --ember: 229 83 61;
+  --ember-ink: 23 21 20;
+  --ember-soft: 70 33 27;
+  --ok: 127 191 152;
+  --ok-soft: 32 56 42;
+  --warn: 224 164 74;
+  --warn-soft: 66 48 18;
+  color-scheme: dark;
+}
+
+@layer base {
+  html { color-scheme: light; -webkit-text-size-adjust: 100%; }
+  html.dark { color-scheme: dark; }
+  body {
+    @apply bg-bg text-ink font-sans antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+  h1, h2, h3 { @apply font-display tracking-tight; line-height: 1.15; }
+  :focus-visible { outline: 3px solid rgb(var(--ember)); outline-offset: 2px; border-radius: 6px; }
+  ::selection { background: rgb(var(--ember) / 0.25); }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 min-h-[44px] font-medium
+      border border-line bg-surface text-ink transition-colors hover:bg-raised
+      disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary { @apply bg-ember text-ember-ink border-transparent hover:bg-ember hover:brightness-110; }
+  .btn-danger { @apply text-ember border-ember/40 hover:bg-ember-soft; }
+  .btn-sm { @apply min-h-[36px] px-3 text-sm rounded-lg; }
+  .btn-ghost { @apply border-transparent bg-transparent hover:bg-raised; }
+  .card { @apply rounded-card border border-line bg-surface; }
+  .input {
+    @apply w-full min-h-[44px] rounded-xl border border-line bg-raised px-3 py-2 text-ink
+      placeholder:text-mute/70;
+  }
+  .label { @apply block text-sm font-medium text-mute mb-1; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium bg-raised border border-line text-mute; }
+  .chip-ok { @apply bg-ok-soft text-ok border-transparent; }
+  .chip-warn { @apply bg-warn-soft text-warn border-transparent; }
+  .chip-ember { @apply bg-ember-soft text-ember border-transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* Único momento de movimiento: las brasas del código de módulo se encienden al cargar */
+@keyframes brasa-on { from { opacity: 0.25; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+.brasa-on { animation: brasa-on 0.5s ease-out both; }
